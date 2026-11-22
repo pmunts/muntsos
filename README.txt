@@ -151,6 +151,11 @@ News
     Note #20. Upgraded .Net Runtime extension package to 11.0.0. Updated
     .Net projects for .Net SDK 11.0.x.
 
+-   22 November 2026 -- Upgraded Raspberry Pi kernels to 6.18.64.
+    Upgraded OpenSSH to 10.6p2. Fixed function SERIAL_open() provided by
+    libsimpleio.so to support the glibc release 2.42 serial port baud
+    rate breaking change.
+
 Quick Setup Instructions for the Impatient
 
 Instructions for installing the MuntsOS cross-toolchain development
