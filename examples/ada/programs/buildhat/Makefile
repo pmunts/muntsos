@@ -1,6 +1,6 @@
 # Makefile for building Ada programs for MuntsOS Embedded Linux
 
-# Copyright (C)2018-2024, Philip Munts dba Munts Technologies.
+# Copyright (C)2018-2026, Philip Munts dba Munts Technologies.
 #
 # Redistribution and use in source and binary forms, with or without
 # modification, are permitted provided that the following conditions are met:
@@ -22,6 +22,7 @@
 
 .PHONY: default clean
 
+BOARDNAME	?= AArch64
 LIBSIMPLEIO	?= /usr/local/share/libsimpleio
 MUNTSOS		?= /usr/local/share/muntsos
 
