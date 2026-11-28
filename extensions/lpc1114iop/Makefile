@@ -25,10 +25,16 @@ BOARDNAME	?= UNDEFINED
 MUNTSOS		?= /usr/local/share/muntsos
 RASPBERRYPI_LPC1114_SRC	?= $(HOME)/rpi-mcu/expansion/LPC1114/src
 
+WITHSERVERS	?= yes
+
 include $(MUNTSOS)/include/$(BOARDNAME).mk
 include $(LIBSIMPLEIO)/include/dpkg.mk
 
-PKGNAME		:= lpc1114
+ifeq ($(WITHSERVERS), yes)
+PKGNAME		:= lpc1114iop
+else
+PKGNAME		:= lpc1114iop-noservers
+endif
 PKGVERSION	:= $(shell date +%Y.%j)
 PKGARCH		:= $(DEBARCH)
 PKGDIR		:= $(PKGNAME)-muntsos-$(BOARDARCH)
@@ -42,23 +48,34 @@ HOST_CC		= $(CROSS_COMPILE)gcc
 HOST_CFLAGS	= -Wall -DMUNTSOS -I$(LIBSINCDIR) -I$(LIBSINCDIR)/tirpc -I$(RASPBERRYPI_LPC1114_SRC)/c/include
 HOST_LDFLAGS	= -L$(LIBSLIBDIR) -lspiagent -lsimpleio
 
-COMPONENTS	= $(RASPBERRYPI_LPC1114_SRC)/spi-agent/LPC1114-spi-agent.hex		\
-		  $(RASPBERRYPI_LPC1114_SRC)/spi-agent-http/spi_agent_http_server	\
-		  $(RASPBERRYPI_LPC1114_SRC)/spi-agent-oncrpc/spi_agent_oncrpc_server	\
-		  $(RASPBERRYPI_LPC1114_SRC)/spi-agent-remoteio/spi_agent_remoteio_server	\
-		  $(RASPBERRYPI_LPC1114_SRC)/spi-agent-xmlrpc/spi_agent_xmlrpc_server	\
-		  $(RASPBERRYPI_LPC1114_SRC)/spi-agent-zeromq/spi_agent_zeromq_server	\
-		  $(RASPBERRYPI_LPC1114_SRC)/spi-agent-lib/clients/c/spi_agent_test	\
-		  $(RASPBERRYPI_LPC1114_SRC)/utils/isp/expansion_lpc1114_isp		\
-		  $(RASPBERRYPI_LPC1114_SRC)/utils/isp/expansion_lpc1114_reset		\
-		  $(RASPBERRYPI_LPC1114_SRC)/utils/lpc21isp/lpc21isp
+COMPONENTS	=  $(RASPBERRYPI_LPC1114_SRC)/spi-agent/LPC1114-spi-agent.hex
+COMPONENTS	+= $(RASPBERRYPI_LPC1114_SRC)/spi-agent-lib/clients/c/spi_agent_test
+ifeq ($(WITHSERVERS), yes)
+COMPONENTS	+= $(RASPBERRYPI_LPC1114_SRC)/spi-agent-http/spi_agent_http_server
+COMPONENTS	+= $(RASPBERRYPI_LPC1114_SRC)/spi-agent-oncrpc/spi_agent_oncrpc_server
+COMPONENTS	+= $(RASPBERRYPI_LPC1114_SRC)/spi-agent-remoteio/spi_agent_remoteio_server
+COMPONENTS	+= $(RASPBERRYPI_LPC1114_SRC)/spi-agent-xmlrpc/spi_agent_xmlrpc_server
+COMPONENTS	+= $(RASPBERRYPI_LPC1114_SRC)/spi-agent-zeromq/spi_agent_zeromq_server
+else
+COMPONENTS	+= $(RASPBERRYPI_LPC1114_SRC)/spi-agent-lib/libspiagent.so
+endif
+COMPONENTS	+= $(RASPBERRYPI_LPC1114_SRC)/utils/isp/expansion_lpc1114_isp
+COMPONENTS	+= $(RASPBERRYPI_LPC1114_SRC)/utils/isp/expansion_lpc1114_reset
+COMPONENTS	+= $(RASPBERRYPI_LPC1114_SRC)/utils/lpc21isp/lpc21isp
 
 ###############################################################################
 
-# Compile the LPC1114 SPI Agent Firmware
+# Cross-Compile the LPC1114 SPI Agent Firmware
 
 $(RASPBERRYPI_LPC1114_SRC)/spi-agent/LPC1114-spi-agent.hex:
 	$(MAKE) -C $(RASPBERRYPI_LPC1114_SRC)/spi-agent BOARDNAME=RASPBERRYPI_LPC1114
+
+##############################################################################
+
+# Cross-Compile an abbreviated libspiagent.so, with ioctl() support only.
+
+$(RASPBERRYPI_LPC1114_SRC)/spi-agent-lib/libspiagent.so:
+	$(MAKE) -C $(RASPBERRYPI_LPC1114_SRC)/spi-agent-lib libspiagent.so HOST_CC=$(HOST_CC) TRANSPORTS=ioctl
 
 ###############################################################################
 
@@ -144,8 +161,16 @@ $(PKGDIR): $(COMPONENTS)
 	mkdir -p										$@/usr/local/lib/python3
 	mkdir -p										$@/usr/local/libexec
 	mkdir -p										$@/usr/local/share/lpc1114
-	install -cm 0755 $(RASPBERRYPI_LPC1114_SRC)/utils/lpc21isp/lpc21isp			$@/usr/local/bin
 	install -cm 0755 $(RASPBERRYPI_LPC1114_SRC)/spi-agent-lib/clients/c/spi_agent_test	$@/usr/local/bin
+	install -cm 0755 $(RASPBERRYPI_LPC1114_SRC)/utils/lpc21isp/lpc21isp			$@/usr/local/bin
+	install -cm 0644 $(RASPBERRYPI_LPC1114_SRC)/spi-agent/LPC1114-spi-agent.hex		$@/usr/local/lib/firmware
+	install -cm 0644 $(RASPBERRYPI_LPC1114_SRC)/python/spiagent*.py				$@/usr/local/lib/python3
+	install -cm 0755 $(RASPBERRYPI_LPC1114_SRC)/scripts/expansion_lpc1114_flash		$@/usr/local/libexec
+	install -cm 0755 $(RASPBERRYPI_LPC1114_SRC)/scripts/expansion_lpc1114_startup		$@/usr/local/libexec
+	install -cm 0755 $(RASPBERRYPI_LPC1114_SRC)/utils/isp/expansion_lpc1114_isp		$@/usr/local/libexec
+	install -cm 0755 $(RASPBERRYPI_LPC1114_SRC)/utils/reset/expansion_lpc1114_reset		$@/usr/local/libexec
+	install -cm 0644 expansion_lpc1114.config.*						$@/usr/local/share/lpc1114
+ifeq ($(WITHSERVERS), yes)
 	install -cm 0755 $(LIBSLIBDIR)/libcurl.so.4						$@/usr/local/lib
 	install -cm 0755 $(LIBSLIBDIR)/libsodium.so.26						$@/usr/local/lib
 	install -cm 0755 $(LIBSLIBDIR)/libspiagent.so						$@/usr/local/lib
@@ -158,18 +183,15 @@ $(PKGDIR): $(COMPONENTS)
 	install -cm 0755 $(LIBSLIBDIR)/libxmlrpc_xmlparse.so.3					$@/usr/local/lib
 	install -cm 0755 $(LIBSLIBDIR)/libxmlrpc_xmltok.so.3					$@/usr/local/lib
 	install -cm 0755 $(LIBSLIBDIR)/libzmq.so.5						$@/usr/local/lib
-	install -cm 0644 $(RASPBERRYPI_LPC1114_SRC)/spi-agent/LPC1114-spi-agent.hex		$@/usr/local/lib/firmware
-	install -cm 0644 $(RASPBERRYPI_LPC1114_SRC)/python/spiagent*.py				$@/usr/local/lib/python3
-	install -cm 0755 $(RASPBERRYPI_LPC1114_SRC)/scripts/expansion_lpc1114_flash		$@/usr/local/libexec
-	install -cm 0755 $(RASPBERRYPI_LPC1114_SRC)/scripts/expansion_lpc1114_startup		$@/usr/local/libexec
-	install -cm 0755 $(RASPBERRYPI_LPC1114_SRC)/utils/isp/expansion_lpc1114_isp		$@/usr/local/libexec
-	install -cm 0755 $(RASPBERRYPI_LPC1114_SRC)/utils/reset/expansion_lpc1114_reset		$@/usr/local/libexec
 	install -cm 0755 $(RASPBERRYPI_LPC1114_SRC)/spi-agent-http/spi_agent_http_server	$@/usr/local/libexec
 	install -cm 0755 $(RASPBERRYPI_LPC1114_SRC)/spi-agent-oncrpc/spi_agent_oncrpc_server	$@/usr/local/libexec
-	install -cm 0755 $(RASPBERRYPI_LPC1114_SRC)/spi-agent-remoteio/spi_agent_remoteio_server	$@/usr/local/libexec
+	install -cm 0755 $(RASPBERRYPI_LPC1114_SRC)/spi-agent-remoteio/spi_agent_remoteio_server $@/usr/local/libexec
 	install -cm 0755 $(RASPBERRYPI_LPC1114_SRC)/spi-agent-xmlrpc/spi_agent_xmlrpc_server	$@/usr/local/libexec
 	install -cm 0755 $(RASPBERRYPI_LPC1114_SRC)/spi-agent-zeromq/spi_agent_zeromq_server	$@/usr/local/libexec
-	install -cm 0644 expansion_lpc1114.config.*						$@/usr/local/share/lpc1114
+else
+	# Install abbreviated libspiagent.so
+	install -cm 0755 $(RASPBERRYPI_LPC1114_SRC)/spi-agent-lib/libspiagent.so		$@/usr/local/lib
+endif
 	find $@ -type f -exec $(CROSS_COMPILE)strip {} ";" >/dev/null 2>&1
 	touch $@
 
@@ -198,12 +220,13 @@ $(PKGFILE).downloaded:
 
 clean:
 	$(MAKE) -C $(RASPBERRYPI_LPC1114_SRC)/spi-agent clean
+	$(MAKE) -C $(RASPBERRYPI_LPC1114_SRC)/spi-agent-lib clean
+	$(MAKE) -C $(RASPBERRYPI_LPC1114_SRC)/spi-agent-lib/clients/c clean
 	$(MAKE) -C $(RASPBERRYPI_LPC1114_SRC)/spi-agent-http clean
 	$(MAKE) -C $(RASPBERRYPI_LPC1114_SRC)/spi-agent-oncrpc clean
 	$(MAKE) -C $(RASPBERRYPI_LPC1114_SRC)/spi-agent-remoteio clean
 	$(MAKE) -C $(RASPBERRYPI_LPC1114_SRC)/spi-agent-xmlrpc clean
 	$(MAKE) -C $(RASPBERRYPI_LPC1114_SRC)/spi-agent-zeromq clean
-	$(MAKE) -C $(RASPBERRYPI_LPC1114_SRC)/spi-agent-lib/clients/c clean
 	$(MAKE) -C $(RASPBERRYPI_LPC1114_SRC)/utils/isp clean
 	$(MAKE) -C $(RASPBERRYPI_LPC1114_SRC)/utils/lpc21isp distclean
 	$(MAKE) -C $(RASPBERRYPI_LPC1114_SRC)/utils/reset clean
