@@ -22,65 +22,21 @@
 # ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 # POSSIBILITY OF SUCH DAMAGE.
 
-# Link startup script
+ldconfig
 
-ln -s /usr/local/libexec/expansion_lpc1114_startup /etc/rc.d/S50-expansion_lpc1114
-
-# Add entries to /etc/services, if necessary
-
-grep -q 'spiagent-xmlrpc' /etc/services
-if [ $? -ne 0 ]; then
-  sed -i '/8080\//d' /etc/services
-  echo "" >>/etc/services
-  echo "# LPC1114 I/O Processor XML-RPC service" >> /etc/services
-  echo "spiagent-xmlrpc 8080/tcp" >>/etc/services
-fi
-
-grep -q 'spiagent-http' /etc/services
-if [ $? -ne 0 ]; then
-  sed -i '/8081\//d' /etc/services
-  echo "" >>/etc/services
-  echo "# LPC1114 I/O Processor HTTP service" >> /etc/services
-  echo "spiagent-http 8081/tcp" >>/etc/services
-fi
-
-grep -q 'spiagent-zeromq' /etc/services
-if [ $? -ne 0 ]; then
-  sed -i '/8082\//d' /etc/services
-  echo "" >>/etc/services
-  echo "# LPC1114 I/O Processor ZeroMQ service" >> /etc/services
-  echo "spiagent-zeromq 8082/tcp" >>/etc/services
-fi
-
-grep -q 'spiagent-remoteio-udp' /etc/services
-if [ $? -ne 0 ]; then
-  sed -i '/8087\//d' /etc/services
-  echo "" >>/etc/services
-  echo "# LPC1114 I/O Processor Remote I/O service" >> /etc/services
-  echo "spiagent-remoteio-udp 8087/udp" >>/etc/services
-fi
-grep -q 'spiagent-remoteio-zeromq' /etc/services
-if [ $? -ne 0 ]; then
-  sed -i '/8088\//d' /etc/services
-  echo "" >>/etc/services
-  echo "# LPC1114 I/O Processor Remote I/O service" >> /etc/services
-  echo "spiagent-remoteio-zeromq 8088/tcp" >>/etc/services
-fi
-
-# Install initial configuration file
+# Install initial configuration file, if one doesn't already exist
 
 ETC=/usr/local/etc
-SHARE=/usr/local/share/lpc1114
-CFG=expansion_lpc1114.config
+SHARE=/usr/local/share/lpc1114iop
+OLDCFG=lpc1114iop.config
+NEWCFG=lpc1114iop.config
 
-if [ ! -f ${ETC}/${CFG} ]; then
-  test -f ${SHARE}/${CFG}.${BOARDBASE}        && cp ${SHARE}/${CFG}.${BOARDBASE}    ${ETC}/${CFG}
-  echo ${BOARDNAME} | grep -q BeagleBoneGreen && cp ${SHARE}/${CFG}.BeagleBoneGreen ${ETC}/${CFG}
-  echo ${BOARDNAME} | grep -q RaspberryPi     && cp ${SHARE}/${CFG}.RaspberryPi     ${ETC}/${CFG}
+if [ ! -f ${ETC}/${NEWCFG} ]; then
+  test -f ${SHARE}/${OLDCFG}.${BOARDBASE}     && cp ${SHARE}/${OLDCFG}.${BOARDBASE}    ${ETC}/${NEWCFG}
+  echo ${BOARDNAME} | grep -q BeagleBoneGreen && cp ${SHARE}/${OLDCFG}.BeagleBoneGreen ${ETC}/${NEWCFG}
+  echo ${BOARDNAME} | grep -q RaspberryPi     && cp ${SHARE}/${OLDCFG}.RaspberryPi     ${ETC}/${NEWCFG}
 fi
 
-# Restore saved configuration file
+# Link startup script
 
-if [ -f /usr/local/etc/expansion_lpc1114.config.save ]; then
-  mv /usr/local/etc/expansion_lpc1114.config.save /usr/local/etc/expansion_lpc1114.config
-fi
+ln -s /usr/local/libexec/lpc1114iop_startup /etc/rc.d/S50-lpc1114iop

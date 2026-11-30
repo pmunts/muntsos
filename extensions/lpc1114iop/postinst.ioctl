@@ -1,8 +1,8 @@
 #!/bin/sh
 
-# Pre-Install script for LPC1114 I/O Processor
+# Post-Install script for LPC1114 I/O Processor
 
-# Copyright (C)2018-2024, Philip Munts dba Munts Technologies.
+# Copyright (C)2016-2026, Philip Munts dba Munts Technologies.
 #
 # Redistribution and use in source and binary forms, with or without
 # modification, are permitted provided that the following conditions are met:
@@ -22,8 +22,17 @@
 # ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
 # POSSIBILITY OF SUCH DAMAGE.
 
-# Save existing config file
+ldconfig
 
-if [ -f /usr/local/etc/expansion_lpc1114.config ]; then
-  cp /usr/local/etc/expansion_lpc1114.config /usr/local/etc/expansion_lpc1114.config.save
+# Install initial configuration file, if one doesn't already exist
+
+ETC=/usr/local/etc
+SHARE=/usr/local/share/lpc1114iop
+OLDCFG=lpc1114iop.config
+NEWCFG=lpc1114iop.config
+
+if [ ! -f ${ETC}/${NEWCFG} ]; then
+  test -f ${SHARE}/${OLDCFG}.${BOARDBASE}     && cp ${SHARE}/${OLDCFG}.${BOARDBASE}    ${ETC}/${NEWCFG}
+  echo ${BOARDNAME} | grep -q BeagleBoneGreen && cp ${SHARE}/${OLDCFG}.BeagleBoneGreen ${ETC}/${NEWCFG}
+  echo ${BOARDNAME} | grep -q RaspberryPi     && cp ${SHARE}/${OLDCFG}.RaspberryPi     ${ETC}/${NEWCFG}
 fi
