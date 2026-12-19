@@ -75,6 +75,7 @@ default: package.deb
 # Download the source distribution
 
 $(FPC_DIST):
+	mkdir -p $(TEMP)/muntsos
 	wget -nv -O $@ $(FPC_URL)
 
 ################################################################################
