@@ -1,6 +1,6 @@
 # Makefile for packaging Free Pascal ARM cross-toolchain for MuntsOS
 
-# Copyright (C)2017-2025, Philip Munts dba Munts Technologies.
+# Copyright (C)2017-2026, Philip Munts dba Munts Technologies.
 #
 # Redistribution and use in source and binary forms, with or without
 # modification, are permitted provided that the following conditions are met:
@@ -24,12 +24,12 @@ MUNTSOS		?= ../..
 
 include $(MUNTSOS)/include/$(BOARDNAME).mk
 
-FPC_VERSION	= 3.2.2
+FPC_VERSION	= 3.2.4
 FPC_SRCDIR	= fpc-$(FPC_VERSION)
 FPC_TARBALL	= fpc-$(FPC_VERSION).source.tar.gz
 FPC_SERVER	= https://downloads.sourceforge.net/project/freepascal/Source/$(FPC_VERSION)
 FPC_URL		= $(FPC_SERVER)/$(FPC_TARBALL)
-FPC_DIST	= $(TEMP)/$(FPC_TARBALL)
+FPC_DIST	= $(TEMP)/muntsos/$(FPC_TARBALL)
 
 BUILDOPTS	= CPU_TARGET=$(ARCH) OS_TARGET=linux
 BUILDOPTS	+= BINUTILSPREFIX=$(CONFIGURE_NAME)-
@@ -83,7 +83,7 @@ $(FPC_DIST):
 
 src.done: $(FPC_DIST)
 	tar xzf $^
-	cd $(FPC_SRCDIR) && patch -b -p1 <../freepascal-$(FPC_VERSION).patch
+	-test -f ../freepascal-$(FPC_VERSION).patch && cd $(FPC_SRCDIR) && patch -b -p1 <../freepascal-$(FPC_VERSION).patch
 	touch $@
 
 ################################################################################
@@ -92,9 +92,6 @@ src.done: $(FPC_DIST)
 
 build.done: src.done
 	$(MAKE) -C $(FPC_SRCDIR) crossall $(BUILDOPTS)
-	# Work around a bug in the Free Pascall build procedure
-	-cp $(FPC_SRCDIR)/compiler/ppcarm $(FPC_SRCDIR)/compiler/ppcrossarm
-	-cp $(FPC_SRCDIR)/compiler/ppca64 $(FPC_SRCDIR)/compiler/ppcrossa64
 	touch $@
 
 ################################################################################
