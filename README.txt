@@ -159,6 +159,7 @@ News
 -   12 December 2026 -- Upgraded .Net Runtime to 11.0.1.
 
 -   19 December 2026 -- Upgraded the Raspberry Pi kernels to 6.18.68.
+    Upgraded the Free Pascal cross-compilers to 3.2.4.
 
 Quick Setup Instructions for the Impatient
 
