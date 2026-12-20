@@ -84,7 +84,7 @@ $(FPC_DIST):
 
 src.done: $(FPC_DIST)
 	tar xzf $^
-	-test -f ../freepascal-$(FPC_VERSION).patch && cd $(FPC_SRCDIR) && patch -b -p1 <../freepascal-$(FPC_VERSION).patch
+	-test -f freepascal-$(FPC_VERSION).patch && cd $(FPC_SRCDIR) && patch -b -p0 <../freepascal-$(FPC_VERSION).patch
 	touch $@
 
 ################################################################################
@@ -93,6 +93,9 @@ src.done: $(FPC_DIST)
 
 build.done: src.done
 	$(MAKE) -C $(FPC_SRCDIR) crossall $(BUILDOPTS)
+	# Work around a bug in the Free Pascall build procedure
+	-cp $(FPC_SRCDIR)/compiler/ppcarm $(FPC_SRCDIR)/compiler/ppcrossarm
+	-cp $(FPC_SRCDIR)/compiler/ppca64 $(FPC_SRCDIR)/compiler/ppcrossa64
 	touch $@
 
 ################################################################################
