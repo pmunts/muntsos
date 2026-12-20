@@ -156,6 +156,10 @@ News
     libsimpleio.so to support the glibc release 2.42 serial port baud
     rate breaking change.
 
+-   12 December 2026 -- Upgraded .Net Runtime to 11.0.1.
+
+-   19 December 2026 -- Upgraded the Raspberry Pi kernels to 6.18.68.
+
 Quick Setup Instructions for the Impatient
 
 Instructions for installing the MuntsOS cross-toolchain development

@@ -179,6 +179,10 @@ available for **MuntsOS** target computers by installing the
   port baud rate breaking
   change](https://forum.ada-lang.io/t/gnat-serial-communications-broke-on-ubuntu-26-04/4459).
 
+- 12 December 2026 -- Upgraded .Net Runtime to 11.0.1.
+
+- 19 December 2026 -- Upgraded the Raspberry Pi kernels to 6.18.68.
+
 ## Quick Setup Instructions for the Impatient
 
 Instructions for installing the **MuntsOS** cross-toolchain development
