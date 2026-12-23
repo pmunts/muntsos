@@ -608,6 +608,11 @@ ifeq ($(BOARDBASE), BeagleBone)
 	install -cm 0755 config-pin				$@/sbin
 endif
 
+# Install extension file management scripts
+
+	install -cm 0755 delete-extension-file			$@/usr/sbin
+	install -cm 0755 install-extension-file			$@/usr/sbin
+
 # Install detach
 
 	install -cm 0755 detach					$@/usr/sbin
