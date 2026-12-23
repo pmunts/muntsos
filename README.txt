@@ -161,6 +161,11 @@ News
 -   19 December 2026 -- Upgraded the Raspberry Pi kernels to 6.18.68.
     Upgraded the Free Pascal cross-compilers to 3.2.4.
 
+-   Added extension file management scripts install-extension-file and
+    delete-extension-file. These scripts install an extension file to or
+    delete an extension file from /boot/extensions/. Each script mounts
+    and umounts /boot as quickly as possible.
+
 Quick Setup Instructions for the Impatient
 
 Instructions for installing the MuntsOS cross-toolchain development
