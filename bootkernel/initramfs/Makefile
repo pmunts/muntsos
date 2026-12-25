@@ -611,6 +611,7 @@ endif
 # Install extension file management scripts
 
 	install -cm 0755 delete-extension-file			$@/usr/sbin
+	install -cm 0755 list-extension-files			$@/usr/sbin
 	install -cm 0755 install-extension-file			$@/usr/sbin
 
 # Install detach
